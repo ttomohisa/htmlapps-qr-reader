@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6 - 2026-12-18
+
+- Offer image scanning and retry when the browser cannot find a camera. Keep permission and playback errors visible in diagnostics.
+- Keep the current camera message in the selected language when switching between Japanese and English.
+
 ## 1.0.5 - 2026-10-27
 
 - Restore the question-mark dot in desktop and smartphone Help icons without changing their layout or controls.
