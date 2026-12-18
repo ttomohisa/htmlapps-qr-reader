@@ -27,6 +27,7 @@ A single-HTML QR code reader optimized for smartphones. It starts the rear camer
 - Results and history open as bottom sheets rather than navigating away from the scanner.
 - Camera gestures must not trigger page scrolling while the scanner is active.
 - Camera permission failures must leave image scanning available.
+- If the camera request fails with `NotFoundError`, offer image scanning and retry without logging a console error. Keep permission and playback diagnostics, and translate the current camera message on language changes.
 
 ## Data and privacy
 - History is limited to 200 entries and stored only in localStorage.

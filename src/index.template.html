@@ -971,6 +971,7 @@
           introTitle: 'QRコードをすぐ読む', introLead: 'カメラでも画像でも読み取り。結果と履歴はこのブラウザー内だけで扱います。', localBadge: '完全ローカル処理',
           cameraPreview: 'カメラプレビュー', resetZoom: 'ズームを1倍に戻す', zoom: 'ズーム',
           scannerTitle: 'スキャン', scannerLead: 'QRコードを枠に入れると自動で読み取ります。', cameraStarting: 'カメラを起動しています…', cameraReady: 'QRコードをかざしてください', cameraPaused: '結果を確認中', cameraSwitching: 'カメラを切り替えています…',
+          cameraMissing: 'カメラが見つかりません。QRコードの画像を選ぶか、カメラを接続して再試行してください。',
           cameraUnavailableTitle: 'カメラを使用できません', cameraUnavailableBody: 'カメラの権限を確認するか、画像から読み込んでください。', cameraPermissionDenied: 'カメラの許可がありません。ブラウザーの権限設定を確認してください。', cameraNotSupported: 'この環境ではカメラを起動できません。画像からの読み取りは利用できます。', retryCamera: '再試行',
           flash: 'ライト', fromImage: '画像から', fileFallback: 'ファイルから選択', history: '履歴', switchCamera: 'カメラ', gestureHint: '画面を上下にスワイプしてズーム',
           historyLead: '読み取った内容を端末内に保存します。', clearHistory: '履歴を全消去', delete: '削除', cancel: 'キャンセル', confirmTitle: '確認', confirmDeleteHistoryItem: 'この履歴を削除しますか？', confirmDeleteAction: '削除する', confirmClearHistoryAction: '全消去する', searchHistory: '履歴を検索', noHistory: 'まだ履歴はありません。', noSearchResults: '一致する履歴がありません。', confirmClearHistory: '読み取り履歴をすべて削除しますか？',
@@ -984,6 +985,7 @@
           introTitle: 'Scan QR codes instantly', introLead: 'Use the camera or an existing image. Results and history stay in this browser.', localBadge: 'Fully local processing',
           cameraPreview: 'Camera preview', resetZoom: 'Reset zoom to 1×', zoom: 'Zoom',
           scannerTitle: 'Scan', scannerLead: 'Place a QR code in view and it will be detected automatically.', cameraStarting: 'Starting camera…', cameraReady: 'Point at a QR code', cameraPaused: 'Reviewing result', cameraSwitching: 'Switching camera…',
+          cameraMissing: 'No camera found. Choose a QR code image or connect a camera and retry.',
           cameraUnavailableTitle: 'Camera unavailable', cameraUnavailableBody: 'Check camera permission, or scan from an existing image.', cameraPermissionDenied: 'Camera permission was denied. Check your browser permission settings.', cameraNotSupported: 'The camera cannot be started in this environment. Image scanning is still available.', retryCamera: 'Retry',
           flash: 'Torch', fromImage: 'Image', fileFallback: 'Choose from files', history: 'History', switchCamera: 'Camera', gestureHint: 'Swipe up or down to zoom',
           historyLead: 'Scanned results are saved locally on this device.', clearHistory: 'Clear all history', delete: 'Delete', cancel: 'Cancel', confirmTitle: 'Confirm', confirmDeleteHistoryItem: 'Delete this history item?', confirmDeleteAction: 'Delete', confirmClearHistoryAction: 'Clear all', searchHistory: 'Search history', noHistory: 'No scan history yet.', noSearchResults: 'No matching history.', confirmClearHistory: 'Delete all scan history?',
@@ -1396,7 +1398,7 @@
         cameraError.classList.remove('show');
         showStatus(t(deviceId ? 'cameraSwitching' : 'cameraStarting'));
         if (!navigator.mediaDevices?.getUserMedia) {
-          showCameraError(t('cameraNotSupported'));
+          showCameraError('cameraNotSupported');
           return;
         }
         try {
@@ -1412,14 +1414,19 @@
           scanLoopId = requestAnimationFrame(scanLoop);
           showGestureHintOnce();
         } catch (error) {
+          if (!stream && error?.name === 'NotFoundError') {
+            showCameraError('cameraMissing');
+            return;
+          }
           console.error(error);
           const denied = error?.name === 'NotAllowedError' || error?.name === 'SecurityError';
-          showCameraError(t(denied ? 'cameraPermissionDenied' : 'cameraUnavailableBody'));
+          showCameraError(denied ? 'cameraPermissionDenied' : 'cameraUnavailableBody');
         }
       }
-      function showCameraError(message) {
+      function showCameraError(key) {
         stopCamera();
-        cameraErrorText.textContent = message;
+        cameraErrorText.dataset.i18n = key;
+        cameraErrorText.textContent = t(key);
         cameraError.classList.add('show');
         cameraStatus.classList.add('quiet');
       }

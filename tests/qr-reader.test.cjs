@@ -118,6 +118,67 @@ for (const html of variants) {
     assert.equal(h.metrics.objectUrlCreates,3);assert.equal(h.metrics.objectUrlRevokes,3);assert.equal(h.metrics.bitmapCloses,0);
     assert.equal(h.api.state.scanningPaused,false);
   });
+  test(`${html}: missing camera offers a localized image fallback and retry without errors`, async () => {
+    const h = fixture(html, { language: 'ja' });
+    const devices = h.context.navigator.mediaDevices;
+    devices.getUserMedia = async () => { throw new DOMException('No device', 'NotFoundError'); };
+    const panel = h.node('#cameraError');
+    const body = h.node('#cameraErrorText');
+    await h.api.startCamera();
+    assert.equal(panel.classList.contains('show'), true);
+    assert.match(body.textContent, /カメラが見つかりません.*画像.*再試行/);
+    await h.node('#mobileLanguageButton').click();
+    assert.match(body.textContent, /No camera found.*image.*retry/i);
+    await h.api.scanImageFile(images[0]);
+    assert.equal(h.node('#resultValue').textContent, fixtures[0].payload);
+    h.api.closeResult();
+
+    devices.getUserMedia = async () => ({ getTracks: () => [], getVideoTracks: () => [] });
+    devices.enumerateDevices = async () => [];
+    await h.node('#retryCameraButton').click();
+    assert.equal(panel.classList.contains('show'), false);
+    assert.ok(h.node('#video').srcObject);
+    assert.deepEqual(h.logs, []);
+  });
+
+  test(`${html}: camera errors remain actionable after retry and language changes`, async () => {
+    const h = fixture(html);
+    const devices = h.context.navigator.mediaDevices;
+    const body = h.node('#cameraErrorText');
+    for (const [name, key] of [
+      ['NotAllowedError', 'cameraPermissionDenied'],
+      ['SecurityError', 'cameraPermissionDenied'],
+      ['NotReadableError', 'cameraUnavailableBody'],
+    ]) {
+      const error = new DOMException('Camera failure', name);
+      devices.getUserMedia = async () => { throw error; };
+      await h.api.startCamera();
+      assert.equal(body.textContent, h.api.t(key));
+      await h.node('#languageButton').click();
+      assert.equal(body.textContent, h.api.t(key));
+      assert.deepEqual(h.logs.splice(0), [String(error)]);
+    }
+    devices.getUserMedia = undefined;
+    await h.api.startCamera();
+    await h.node('#languageButton').click();
+    assert.equal(body.textContent, h.api.t('cameraNotSupported'));
+    assert.deepEqual(h.logs, []);
+  });
+
+  test(`${html}: a playback NotFoundError is reported after the camera was acquired`, async () => {
+    const h = fixture(html);
+    const error = new DOMException('Playback failure', 'NotFoundError');
+    let stopped = false;
+    h.context.navigator.mediaDevices.getUserMedia = async () => ({
+      getTracks: () => [{ stop() { stopped = true; } }],
+    });
+    h.node('#video').play = async () => { throw error; };
+    await h.api.startCamera();
+    assert.equal(stopped, true);
+    assert.deepEqual(h.logs, [String(error)]);
+    assert.equal(h.node('#cameraErrorText').textContent, h.api.t('cameraUnavailableBody'));
+  });
+
   for(const pendingImage of [false,true]) test(`${html}: camera startup preserves ${pendingImage?'pending image':'open image result'} pause`, async () => {
     const cameraGate=deferred(),imageGate=deferred(),h=fixture(html,pendingImage?{bitmapGate:imageGate.promise}:{});
     h.context.navigator.mediaDevices.getUserMedia=()=>cameraGate.promise;
