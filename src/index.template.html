@@ -674,6 +674,61 @@
     }
   .file-fallback-button { display: none; align-items: center; justify-content: center; width: 100%; min-height: 40px; margin-top: 10px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
     @media (max-width: 767px), (pointer: coarse) and (max-height: 600px) { .file-fallback-button { display: flex; } }
+
+    /* Browser Kitty header controls. Keep the touch targets on both layouts. */
+    [data-bk-actions] {
+      --bk-control-color: #666963;
+      --bk-control-hover: #20211f;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 16px;
+    }
+    [data-bk-actions] > button[data-bk-action] {
+      box-sizing: border-box;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--bk-control-color);
+      font: 750 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: normal;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-bk-actions] > [data-bk-action="help"] svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    [data-bk-actions] > button[data-bk-action]:hover {
+      color: var(--bk-control-hover);
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-bk-actions] > button[data-bk-action]:active { transform: none; opacity: .65; }
+    [data-bk-actions] > button[data-bk-action]:focus:not(:focus-visible) { outline: none; }
+    [data-bk-actions] > button[data-bk-action]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (max-width: 680px), (pointer: coarse) {
+      [data-bk-actions] { column-gap: 8px; }
+    }
+    .mobile-camera-actions[data-bk-actions] {
+      --bk-control-color: #fff;
+      --bk-control-hover: #fff;
+    }
   </style>
 </head>
 <body>
@@ -694,10 +749,10 @@
           <p class="brand-meta" data-i18n="brandMeta">単一HTML・端末内処理・履歴保存</p>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-i18n-aria-label="switchLanguage" data-i18n-title="switchLanguage">EN</button>
-        <button class="header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" data-i18n-aria-label="helpTitle" title="使い方と注意事項" data-i18n-title="helpTitle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.6 2.6 0 1 1 4.3 2c-1 .7-1.9 1.1-1.9 2.5M12 17h.01"/></svg>
+      <div class="header-actions" data-bk-actions>
+        <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-i18n-aria-label="switchLanguage" data-i18n-title="switchLanguage" data-bk-action="language">EN</button>
+        <button class="header-icon-button" id="helpButton" type="button" aria-label="使い方と注意事項" data-i18n-aria-label="helpTitle" title="使い方と注意事項" data-i18n-title="helpTitle" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg>
         </button>
       </div>
     </div>
@@ -729,10 +784,10 @@
 
           <div class="mobile-camera-top">
             <div class="mobile-camera-title"><span id="mobileTitle">QRコードリーダー</span><span class="version-badge" id="mobileVersionBadge"></span></div>
-            <div class="mobile-camera-actions">
-              <button class="camera-top-button camera-language interactive" id="mobileLanguageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-i18n-aria-label="switchLanguage" data-i18n-title="switchLanguage">EN</button>
-              <button class="camera-top-button interactive" id="mobileHelpButton" type="button" aria-label="使い方と注意事項" data-i18n-aria-label="helpTitle" title="使い方と注意事項" data-i18n-title="helpTitle">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.6 2.6 0 1 1 4.3 2c-1 .7-1.9 1.1-1.9 2.5M12 17h.01"/></svg>
+            <div class="mobile-camera-actions" data-bk-actions>
+              <button class="camera-top-button camera-language interactive" id="mobileLanguageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-i18n-aria-label="switchLanguage" data-i18n-title="switchLanguage" data-bk-action="language">EN</button>
+              <button class="camera-top-button interactive" id="mobileHelpButton" type="button" aria-label="使い方と注意事項" data-i18n-aria-label="helpTitle" title="使い方と注意事項" data-i18n-title="helpTitle" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg>
               </button>
             </div>
           </div>
@@ -807,7 +862,7 @@
 
   <footer><span id="footerName">QRコードリーダー</span> · MIT License · <span data-i18n="footer">QRコードの読み取りはブラウザー内で完結</span></footer>
 
-  <dialog class="help-dialog" id="helpDialog">
+  <dialog class="help-dialog" id="helpDialog" data-bk-panel="help">
     <div class="dialog-header">
       <h2 data-i18n="helpTitle">使い方と注意事項</h2>
       <button class="dialog-close" id="closeHelpButton" type="button" aria-label="閉じる" data-i18n-aria-label="close" title="閉じる" data-i18n-title="close">
