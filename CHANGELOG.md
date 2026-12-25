@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.7 - 2026-12-25
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Include the original Apache 2.0 license for the bundled jsQR decoder.
+
 ## 1.0.6 - 2026-12-18
 
 - Offer image scanning and retry when the browser cannot find a camera. Keep permission and playback errors visible in diagnostics.

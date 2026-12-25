@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const cfg={"language": "#languageButton", "phoneLanguage": "#mobileLanguageButton", "help": "#helpButton", "phoneHelp": "#mobileHelpButton", "modal": "#helpDialog", "scroll": "#helpDialog .dialog-body", "end": "[data-i18n=\"helpOffline\"]", "badge": "[data-i18n=\"localBadge\"]", "hide": 760, "header": "#helpDialog .dialog-header", "footer": 760, "noCamera": true};
+const cfg={"language": "#languageButton", "phoneLanguage": "#mobileLanguageButton", "help": "#helpButton", "phoneHelp": "#mobileHelpButton", "modal": "#helpDialog", "scroll": "#helpDialog .dialog-body", "end": "[data-i18n=\"helpOffline\"]", "badge": "[data-i18n=\"localBadge\"]", "hide": 820, "header": "#helpDialog .dialog-header", "footer": 820, "noCamera": true};
 const evidence=path.resolve('test-results/mobile-label');
 async function main(){
  fs.mkdirSync(evidence,{recursive:true});const browser=await chromium.launch();
@@ -18,10 +18,9 @@ async function main(){
  const langButton=width<=760&&cfg.phoneLanguage?cfg.phoneLanguage:cfg.language;
  await page.locator(langButton).waitFor();
  if(await page.locator('html').getAttribute('lang')!==language)await page.locator(langButton).click();
- const headerVersion=page.locator(width<=760?'#mobileVersionBadge':'#versionBadge');
- assert.equal(await headerVersion.isVisible(),true,label+': header version is visible');
- assert.equal((await headerVersion.textContent()).trim(),'v'+JSON.parse(fs.readFileSync(path.resolve(__dirname,'../app.config.json'),'utf8')).version,label+': current version');
- assert.ok(await headerVersion.evaluate(el=>{const r=el.getBoundingClientRect();if(r.left<0||r.right>innerWidth||el.scrollWidth>el.clientWidth+1)return false;for(let p=el.parentElement;p;p=p.parentElement){if(/hidden|clip/.test(getComputedStyle(p).overflowX)){const b=p.getBoundingClientRect();if(r.left<b.left-1||r.right>b.right+1)return false;}}return true;}),label+': version is not clipped');
+ assert.equal(await page.locator('#mobileVersionBadge,#versionBadge').count(),0);
+ const version=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../app.config.json'),'utf8')).version;
+ assert.ok((await page.locator('footer').textContent()).includes('v'+version),label);
  const badge=page.locator(cfg.badge);
  assert.equal((await badge.textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
  assert.equal(await badge.isVisible(),width>cfg.hide,label+': existing badge visibility');
@@ -32,10 +31,14 @@ async function main(){
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  if([1360,320].includes(width))await page.screenshot({path:path.join(evidence,label+'.png')});
  const helpControl=page.locator(width<=760&&cfg.phoneHelp?cfg.phoneHelp:cfg.help);
- assert.equal(await helpControl.locator('svg path').evaluate(el=>getComputedStyle(el).strokeLinecap),'round',label+': Help question-mark dot has visible round caps');
+ assert.equal(await helpControl.locator('svg path').last().evaluate(el=>getComputedStyle(el).strokeLinecap),'round',label+': Help question-mark dot has visible round caps');
  await helpControl.click();
+ const about=page.locator('[data-bk-about]');
+ await about.locator(':scope > summary').click();
+ assert.ok((await about.innerText()).includes(version),label);
+ await about.locator(':scope > summary').click();
  await page.locator(cfg.scroll).evaluate(el=>{el.scrollTop=el.scrollHeight;});
- const bounds=await page.locator(cfg.end).evaluate(el=>{const r=el.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
+ const bounds=await about.locator(':scope > summary').evaluate(el=>{const r=el.getBoundingClientRect();let top=0,bottom=innerHeight;for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/auto|scroll|hidden|clip/.test(s.overflowY)){const b=p.getBoundingClientRect();top=Math.max(top,b.top);bottom=Math.min(bottom,b.bottom);}}return{top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};});
  assert.ok(bounds.top>=bounds.clipTop-1&&bounds.bottom<=bounds.clipBottom+1,label+': Help end reachable '+JSON.stringify(bounds));
  const header=await page.locator(cfg.header).boundingBox();assert.ok(header&&header.y>=0&&header.y+header.height<=height,label+': Help header visible');
  await page.keyboard.press('Escape');assert.equal(await page.locator(cfg.modal).isVisible(),false,label+': Escape closes Help');

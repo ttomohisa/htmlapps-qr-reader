@@ -24,7 +24,18 @@ for (const html of variants) {
       const bytes=Buffer.from(embedded.dependencies.jsqr.assets.main.base64,'base64');
       assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859');
       const normalize=value=>value.replace(/const (APP_CONFIG|BUILD_MANIFEST|EMBEDDED_ASSET_BUNDLE_BASE64) = [^\n]+/g,'const $1 = metadata;');
-      assert.equal(normalize(source),normalize(fs.readFileSync(path.join(root,'src/index.template.html'),'utf8')));
+      // Reconstruct the template using the same offline inputs and the actual build timestamp.
+      const when=JSON.parse(source.match(/const BUILD_MANIFEST = (.*);/)[1]).generatedAtUtc;
+      const script="$t=[IO.File]::ReadAllText((Join-Path $PWD 'src/index.template.html'));"+
+        "$s=& ./scripts/expand-app-info.ps1 -Template $t -Timestamp $env:QR_BUILD_TIMESTAMP;"+
+        "[Console]::Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($s)))";
+      const assembled=require('node:child_process').execFileSync('pwsh',['-NoProfile','-Command',script],
+        {cwd:root,env:{...process.env,QR_BUILD_TIMESTAMP:when}, encoding:'utf8'});
+      // An archive has no Git metadata. Only a clean checkout can stamp a commit.
+      const comparable=html=>normalize(html).replace(/\r/g,'')
+        .replace(/data-revision="[0-9a-f]{40}"/g,'data-revision=""')
+        .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-qr-reader)\/tree\/[0-9a-f]{40}(?=["<])/g,'$1');
+      assert.equal(comparable(source),comparable(Buffer.from(assembled,'base64').toString('utf8')));
     }
     assert.match(source,/connect-src 'none'/);assert.doesNotMatch(source,/navigator\.clipboard\.(?:read|readText)\s*\(/);
   });
