@@ -125,6 +125,7 @@ $manifest = [ordered]@{
 
 Write-Step "Generating standalone HTML"
 $template = [IO.File]::ReadAllText($TemplatePath, [Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc
 $bundleJson = Safe-Json $bundle 50
 $replacements = [ordered]@{
   '__APP_CONFIG_JSON__' = Safe-Json $app 20

@@ -194,3 +194,7 @@ The tests decode synthetic QR matrices with the actual embedded jsQR 1.4.0 and c
 ### Regression validation
 
 Use Node.js 22 or later and PowerShell for repository validation. After building both `dist/index.html` and `qr-reader.html`, run `node scripts/test-regressions.cjs`. The gate runs all source tests and the application regressions against both release copies, failing on any test or missing prerequisite. `--source-only` runs the complete source suite without rebuilding. The standalone build remains Node-free. Native scrolling, touch, focus and camera checks still require a real browser.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
