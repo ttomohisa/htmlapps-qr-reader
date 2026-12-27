@@ -202,3 +202,7 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 ## v1.0.8
 
 A result shows a warning if it cannot be saved to history. If deletion fails, the entry stays visible. The result and its actions are separate keyboard controls.
+
+## v1.0.9
+
+Scanning in one tab keeps results from other tabs and no longer brings back deleted entries. Clearing history stops if the list changed during confirmation.

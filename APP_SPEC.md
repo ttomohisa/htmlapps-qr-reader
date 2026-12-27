@@ -79,3 +79,7 @@ Keep the camera title and the language and Help controls visible at 320px and ab
 ## v1.0.8 — Interaction requirements
 
 A result shows a warning if it cannot be saved to history. If deletion fails, the entry stays visible. The result and its actions are separate keyboard controls.
+
+## v1.0.9 — Interaction requirements
+
+Scanning in one tab keeps results from other tabs and no longer brings back deleted entries. Clearing history stops if the list changed during confirmation.
