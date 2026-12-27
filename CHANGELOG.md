@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8 - 2026-12-27
+
+- A result shows a warning if it cannot be saved to history. If deletion fails, the entry stays visible. The result and its actions are separate keyboard controls.
+
 ## 1.0.7 - 2026-12-25
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
