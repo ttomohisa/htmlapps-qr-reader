@@ -198,3 +198,7 @@ Use Node.js 22 or later and PowerShell for repository validation. After building
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
+
+## v1.0.8
+
+A result shows a warning if it cannot be saved to history. If deletion fails, the entry stays visible. The result and its actions are separate keyboard controls.
